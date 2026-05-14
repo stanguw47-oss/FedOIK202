@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Россия суверенного труда — интеллект-платформа кандидата. 25 законопроектов, горизонт 10 лет, измеримые показатели." />
+  <title>Россия суверенного труда — интеллект-платформа кандидата</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://unpkg.com/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --ink-900: #0A0E1A;
+      --ink-800: #101627;
+      --ink-750: #141B30;
+      --ink-700: #1A2138;
+      --ink-600: #242C46;
+      --ink-500: #38415F;
+      --ink-300: #A6B0C7;
+      --ink-200: #C9D0E2;
+      --ink-100: #E8ECF4;
+      --doctrine-red: #C81E2E;
+      --doctrine-red-soft: #E64254;
+      --doctrine-gold: #C9A14A;
+      --doctrine-steel: #5C7790;
+      --pillar-union: #C81E2E;
+      --pillar-youth: #1E5FA8;
+      --pillar-mentor: #2D7A4A;
+      --pillar-tech: #D9A21B;
+      --pillar-transparency: #7A6FB8;
+      --good: #3FA67A;
+      --bad: #D14A4A;
+      --warn: #C9A14A;
+
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Manrope', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+
+      --maxw: 1440px;
+      --gutter: 32px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ink-900);
+      color: var(--ink-100);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .num, .data { font-family: var(--mono); font-feature-settings: "tnum"; }
+    .serif { font-family: var(--serif); }
+    .caption {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--ink-300);
+    }
+
+    /* Editor's bar */
+    .editor-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10, 14, 26, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--ink-700);
+    }
+    .editor-bar-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 12px var(--gutter);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 12px;
+    }
+    .editor-bar .brand {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+    }
+    .editor-bar .brand .dot { color: var(--doctrine-red); }
+    .editor-bar .meta { color: var(--ink-300); font-family: var(--mono); font-size: 11px; }
+    .editor-bar nav { margin-left: auto; display: flex; gap: 20px; }
+    .editor-bar nav a { color: var(--ink-200); font-size: 13px; font-weight: 500; transition: color 0.2s; }
+    .editor-bar nav a:hover { color: var(--ink-100); }
+    .editor-bar .room-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--ink-500);
+      border-radius: 2px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink-200);
+      font-family: var(--sans);
+    }
+    .editor-bar .room-btn:hover { border-color: var(--doctrine-gold); color: var(--doctrine-gold); }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 var(--gutter);
+    }
+
+    section { padding: 120px 0; position: relative; }
+    section.compact { padding: 80px 0; }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--doctrine-gold);
+    }
+    .section-label .num { color: var(--doctrine-gold); font-weight: 600; }
+
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+    .h-display { font-size: clamp(48px, 6vw, 88px); font-weight: 600; }
+    .h-section { font-size: clamp(36px, 4.5vw, 64px); margin-bottom: 24px; }
+    .h-block { font-size: clamp(24px, 2.4vw, 36px); }
+    .h-card { font-size: 22px; font-family: var(--sans); font-weight: 700; letter-spacing: -0.005em; }
+
+    .prose { max-width: 720px; font-size: 18px; line-height: 1.7; color: var(--ink-200); }
+    .prose p + p { margin-top: 20px; }
+    .prose b, .prose strong { color: var(--ink-100); font-weight: 600; }
+
+    /* ================== HERO ================== */
+    #hero {
+      min-height: 100vh;
+      padding-top: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--ink-700);
+    }
+    #hero-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.55;
+      z-index: 0;
+    }
+    #hero-bg svg { width: 100%; height: 100%; }
+    #hero .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 60%, transparent 20%, var(--ink-900) 95%);
+      z-index: 1;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 60px;
+      align-items: end;
+      padding-top: 80px;
+      padding-bottom: 60px;
+    }
+    .hero-title-block { max-width: 800px; }
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(56px, 7.5vw, 108px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      margin-bottom: 28px;
+    }
+    .hero-title .accent { color: var(--doctrine-red-soft); font-style: italic; }
+    .hero-sub {
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--ink-200);
+      max-width: 620px;
+      margin-bottom: 40px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-100);
+    }
+    .btn-primary {
+      background: var(--doctrine-red);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--doctrine-red-soft); transform: translateY(-2px); }
+    .btn-secondary {
+      border-color: var(--ink-500);
+      color: var(--ink-100);
+    }
+    .btn-secondary:hover { border-color: var(--ink-300); background: var(--ink-800); }
+    .btn-ghost { color: var(--ink-300); }
+    .btn-ghost:hover { color: var(--ink-100); }
+    .btn .arrow { transition: transform 0.2s; }
+    .btn:hover .arrow { transform: translateX(4px); }
+
+    /* Hero KPI panel */
+    .kpi-panel {
+      background: rgba(20, 27, 48, 0.7);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      backdrop-filter: blur(8px);
+      padding: 28px;
+      max-width: 440px;
+      width: 100%;
+    }
+    .kpi-panel-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .kpi-panel-title .live {
+      color: var(--good);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-panel-title .live::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--good);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--ink-700);
+    }
+    .kpi-cell {
+      background: var(--ink-800);
+      padding: 16px 18px;
+    }
+    .kpi-cell .kpi-num {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-100);
+      margin-bottom: 6px;
+    }
+    .kpi-cell .kpi-num .small { font-size: 18px; color: var(--ink-300); margin-left: 4px; }
+    .kpi-cell .kpi-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      font-weight: 500;
+    }
+
+    /* ================== MANIFESTO ================== */
+    #manifesto { background: linear-gradient(180deg, var(--ink-900), var(--ink-800)); }
+    .manifesto-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: start; }
+    .manifesto-text { padding-right: 40px; }
+    .manifesto-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--ink-200);
+      padding-left: 24px;
+      border-left: 2px solid var(--doctrine-gold);
+      margin: 32px 0;
+    }
+    #manifesto-chart {
+      background: var(--ink-800);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 32px;
+    }
+    .chart-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+      margin-bottom: 4px;
+    }
+    .chart-subtitle {
+      color: var(--ink-300);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .chart-source {
+      margin-top: 16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+    }
+
+    /* ================== PRINCIPLES ================== */
+    #principles { background: var(--ink-900); }
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--ink-700);
+      border: 1px solid var(--ink-700);
+    }
+    .principle-card {
+      background: var(--ink-800);
+      padding: 36px 28px;
+      transition: background 0.3s;
+      cursor: default;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+    }
+    .principle-card:hover { background: var(--ink-750); }
+    .principle-num {
+      font-family: var(--serif);
+      font-size: 48px;
+      color: var(--doctrine-gold);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .principle-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .principle-text {
+      font-size: 13px;
+      color: var(--ink-300);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .principle-anchor {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ink-700);
+    }
+
+    /* ================== PILLARS ================== */
+    #pillars { background: var(--ink-800); }
+    .pillars-header {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+      align-items: end;
+      margin-bottom: 60px;
+    }
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+    .pillar {
+      background: var(--ink-750);
+      border: 1px solid var(--ink-700);
+      border-top: 3px solid;
+      padding: 32px 24px;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s;
+      position: relative;
+    }
+    .pillar:hover { transform: translateY(-4px); }
+    .pillar.union { border-top-color: var(--pillar-union); }
+    .pillar.youth { border-top-color: var(--pillar-youth); }
+    .pillar.mentor { border-top-color: var(--pillar-mentor); }
+    .pillar.tech { border-top-color: var(--pillar-tech); }
+
+    .pillar-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 16px;
+    }
+    .pillar-name {
+      font-family: var(--sans);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .pillar-tagline {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--ink-300);
+      margin-bottom: 24px;
+    }
+    .pillar-kpi {
+      padding: 14px 0;
+      border-top: 1px solid var(--ink-700);
+    }
+    .pillar-kpi-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 4px;
+    }
+    .pillar-kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .pillar-kpi-val .delta {
+      font-size: 12px;
+      color: var(--good);
+      margin-left: 8px;
+    }
+
+    #synergy-chart {
+      background: var(--ink-750);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 32px;
+      position: relative;
+    }
+    .chord-tip {
+      position: absolute;
+      background: rgba(16, 22, 39, 0.97);
+      border: 1px solid var(--ink-500);
+      border-left: 2px solid var(--doctrine-gold);
+      padding: 14px 18px;
+      max-width: 340px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-100);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 10;
+      border-radius: 2px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+    }
+    .chord-tip-eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      margin-bottom: 6px;
+    }
+    .chord-tip-pair {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .chord-tip-pair .sep { color: var(--ink-300); margin: 0 4px; }
+    .chord-tip-text { color: var(--ink-200); }
+
+    /* Гужов hero badge */
+    .candidate-badge {
+      position: absolute;
+      top: 100px;
+      right: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, rgba(200, 30, 46, 0.18), rgba(201, 161, 74, 0.10) 70%, transparent);
+      border-left: 3px solid var(--doctrine-red);
+      max-width: max-content;
+      z-index: 3;
+    }
+    @media (max-width: 1100px) {
+      .candidate-badge { position: static; margin-bottom: 24px; right: auto; top: auto; }
+    }
+    .candidate-badge .who {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink-100);
+    }
+    .candidate-badge .divider { width: 1px; height: 22px; background: var(--ink-500); }
+    .candidate-badge .role {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      font-weight: 600;
+    }
+
+    /* Видео-галерея */
+    #video-reel { background: var(--ink-800); padding: 80px 0; border-bottom: 1px solid var(--ink-700); }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .video-tile {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--ink-900);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s;
+    }
+    .video-tile:hover { transform: translateY(-4px); border-color: var(--doctrine-gold); }
+    .video-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .video-tile::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(10, 14, 26, 0.7));
+      pointer-events: none;
+    }
+    .video-tile .vt-label {
+      position: absolute;
+      bottom: 14px; left: 16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-100);
+      z-index: 2;
+    }
+
+    /* Карточка-счётчик законопроектов на опоре */
+    .pillar-bills {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(201, 161, 74, 0.12);
+      border: 1px solid rgba(201, 161, 74, 0.4);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--doctrine-gold);
+      font-weight: 600;
+    }
+    .pillar-bills .b-num { font-size: 14px; font-weight: 700; }
+
+    /* Новая дорожная карта — фазовые карточки */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-top: 48px;
+      position: relative;
+    }
+    .phase-card {
+      background: var(--ink-800);
+      border: 1px solid var(--ink-700);
+      border-top: 3px solid var(--doctrine-gold);
+      padding: 24px 18px 22px;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1), border-color 0.2s;
+    }
+    .phase-card:hover { transform: translateY(-4px); border-top-color: var(--doctrine-red); }
+    .phase-card::before {
+      content: '';
+      position: absolute;
+      top: -8px; left: 18px;
+      width: 12px; height: 12px;
+      background: var(--doctrine-gold);
+      border: 2px solid var(--ink-900);
+      border-radius: 50%;
+    }
+    .phase-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--ink-300);
+      margin-bottom: 4px;
+    }
+    .phase-year {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+      color: var(--doctrine-gold);
+    }
+    .phase-title {
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink-700);
+    }
+    .phase-bullets {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .phase-bullets li {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-200);
+      padding-left: 12px;
+      position: relative;
+    }
+    .phase-bullets li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 7px;
+      width: 5px; height: 5px;
+      background: var(--doctrine-gold);
+      border-radius: 50%;
+    }
+    .phase-progress {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ink-700);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-300);
+      letter-spacing: 0.1em;
+    }
+    .phase-progress .pp-val { color: var(--doctrine-gold); font-weight: 600; }
+
+    /* Email-форма в модальном окне */
+    .email-form {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--ink-700);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .email-form .ef-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 4px;
+    }
+    .email-form input, .email-form textarea {
+      width: 100%;
+      background: var(--ink-900);
+      border: 1px solid var(--ink-600);
+      border-radius: 2px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink-100);
+      transition: border-color 0.15s;
+    }
+    .email-form input:focus, .email-form textarea:focus {
+      outline: none;
+      border-color: var(--doctrine-gold);
+    }
+    .email-form textarea {
+      min-height: 86px;
+      resize: vertical;
+      font-family: var(--sans);
+    }
+    .email-form .ef-row { display: flex; flex-direction: column; gap: 4px; }
+    .email-form .ef-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .email-form .ef-target {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-300);
+      margin-top: 4px;
+    }
+    .email-form .ef-target b { color: var(--doctrine-gold); }
+
+    @media (max-width: 1100px) {
+      .video-grid { grid-template-columns: repeat(2, 1fr); }
+      .phases-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .video-grid { grid-template-columns: 1fr; }
+      .phases-grid { grid-template-columns: 1fr; }
+      .email-form .ef-grid2 { grid-template-columns: 1fr; }
+    }
+
+    /* ================== PILLAR 4 DEEP DIVE ================== */
+    #pillar-tech-deep {
+      background: var(--ink-900);
+      border-top: 4px solid var(--pillar-tech);
+    }
+    .pillar-header-deep {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 12px;
+    }
+    .pillar-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid var(--pillar-tech);
+      color: var(--pillar-tech);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .robotics-block {
+      background: linear-gradient(180deg, var(--ink-800), var(--ink-900));
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 56px 48px;
+      margin-top: 48px;
+    }
+    .robotics-headline {
+      font-family: var(--serif);
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+    .robotics-headline .accent { color: var(--pillar-tech); }
+    .robotics-strap {
+      font-family: var(--sans);
+      font-size: 16px;
+      color: var(--ink-300);
+      margin-bottom: 36px;
+      max-width: 700px;
+    }
+    #robotics-chart { width: 100%; }
+    .robotics-shock {
+      margin-top: 36px;
+      padding: 24px;
+      background: rgba(200, 30, 46, 0.08);
+      border-left: 3px solid var(--doctrine-red);
+    }
+    .robotics-shock .num-big {
+      font-family: var(--mono);
+      font-size: 56px;
+      font-weight: 600;
+      color: var(--doctrine-red-soft);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .robotics-shock .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink-200);
+    }
+
+    .kpi-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--ink-700);
+      border: 1px solid var(--ink-700);
+      margin-top: 48px;
+    }
+    .kpi-tile {
+      background: var(--ink-800);
+      padding: 24px;
+    }
+    .kpi-tile .label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+    .kpi-tile .now-to {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .kpi-tile .now-to .from { color: var(--ink-300); font-size: 18px; }
+    .kpi-tile .now-to .arrow { color: var(--ink-500); margin: 0 8px; }
+    .kpi-tile .delta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--good);
+      letter-spacing: 0.04em;
+    }
+    .kpi-tile .delta.up::before { content: '↑ '; }
+
+    /* ================== PILLAR 1 mini ================== */
+    #pillar-union-deep { background: var(--ink-800); border-top: 4px solid var(--pillar-union); }
+    .two-col { display: grid; grid-template-columns: 5fr 7fr; gap: 60px; align-items: start; margin-top: 40px; }
+    #slope-chart {
+      background: var(--ink-750);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 28px;
+    }
+
+    /* ================== ROADMAP ================== */
+    #roadmap { background: var(--ink-900); }
+    .roadmap-wrap {
+      margin-top: 48px;
+      background: var(--ink-800);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 48px 32px 32px;
+      overflow-x: auto;
+    }
+
+    /* ================== REGIONAL MAP ================== */
+    #regional { background: var(--ink-800); }
+    .map-wrap {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+    }
+    #map {
+      height: 540px;
+      background: var(--ink-900);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+    }
+    .leaflet-container { background: var(--ink-900); }
+    .map-side {
+      background: var(--ink-750);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 32px 28px;
+    }
+    .district-list { margin-top: 20px; }
+    .district-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--ink-700);
+      align-items: baseline;
+      cursor: pointer;
+      transition: padding-left 0.2s;
+    }
+    .district-row:hover { padding-left: 8px; color: var(--doctrine-gold); }
+    .district-row .name { font-size: 14px; font-weight: 500; }
+    .district-row .pop { font-family: var(--mono); font-size: 12px; color: var(--ink-300); }
+
+    /* ================== ROI ================== */
+    #roi { background: var(--ink-900); }
+    .roi-wrap {
+      margin-top: 48px;
+      background: var(--ink-800);
+      border: 1px solid var(--ink-700);
+      border-radius: 4px;
+      padding: 40px;
+    }
+    .roi-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
+    #sankey-chart { width: 100%; }
+    .roi-numbers { display: flex; flex-direction: column; gap: 24px; }
+    .roi-cell { padding: 24px; background: var(--ink-750); border: 1px solid var(--ink-700); }
+    .roi-cell .label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-300); margin-bottom: 8px; }
+    .roi-cell .num { font-family: var(--mono); font-size: 40px; font-weight: 600; line-height: 1; }
+    .roi-cell.spend .num { color: var(--ink-100); }
+    .roi-cell.return .num { color: var(--good); }
+    .roi-cell .sub { font-size: 12px; color: var(--ink-300); margin-top: 6px; }
+    .multiplier {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(201, 161, 74, 0.15), rgba(201, 161, 74, 0.03));
+      border: 1px solid var(--doctrine-gold);
+    }
+    .multiplier .x {
+      font-family: var(--serif);
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--doctrine-gold);
+      line-height: 1;
+    }
+    .multiplier .lab {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      margin-top: 8px;
+    }
+
+    /* Simulator */
+    .simulator {
+      margin-top: 32px;
+      padding: 32px;
+      background: var(--ink-750);
+      border: 1px solid var(--ink-700);
+    }
+    .sim-title { font-size: 16px; font-weight: 700; letter-spacing: -0.005em; margin-bottom: 4px; }
+    .sim-sub { font-size: 13px; color: var(--ink-300); margin-bottom: 24px; }
+    .sim-row { display: grid; grid-template-columns: 200px 1fr 80px; align-items: center; gap: 16px; padding: 10px 0; }
+    .sim-row .pillar-label { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .sim-row .pillar-dot { width: 10px; height: 10px; border-radius: 2px; }
+    .sim-row input[type=range] { width: 100%; }
+    .sim-row .val { font-family: var(--mono); font-size: 14px; font-weight: 600; text-align: right; }
+    .sim-output {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--ink-700);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--ink-700);
+    }
+    .sim-out-cell { background: var(--ink-800); padding: 20px; }
+    .sim-out-cell .lab { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-300); margin-bottom: 8px; }
+    .sim-out-cell .v { font-family: var(--mono); font-size: 26px; font-weight: 600; }
+
+    /* Custom range slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--ink-600);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--doctrine-gold);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type=range]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: var(--doctrine-gold);
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* ================== LAWS ================== */
+    #laws { background: var(--ink-800); }
+    .laws-wrap { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 24px; }
+    .law-column { background: var(--ink-750); border: 1px solid var(--ink-700); padding: 24px 16px; border-top: 3px solid; }
+    .law-column.union { border-top-color: var(--pillar-union); }
+    .law-column.youth { border-top-color: var(--pillar-youth); }
+    .law-column.mentor { border-top-color: var(--pillar-mentor); }
+    .law-column.tech { border-top-color: var(--pillar-tech); }
+    .law-column.transparency { border-top-color: var(--pillar-transparency); }
+    .law-column-title {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-300);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink-700);
+    }
+    .law-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--ink-700);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      cursor: pointer;
+      transition: padding-left 0.2s;
+    }
+    .law-card:last-child { border-bottom: none; }
+    .law-card:hover { padding-left: 6px; }
+    .law-card .law-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--doctrine-gold);
+      font-weight: 600;
+      padding-top: 2px;
+    }
+    .law-card .law-title { font-size: 13px; line-height: 1.4; }
+    .law-card .law-type {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 9px;
+      padding: 1px 6px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    .law-type.new { background: rgba(200, 30, 46, 0.2); color: var(--doctrine-red-soft); }
+    .law-type.edit { background: rgba(30, 95, 168, 0.2); color: #6FA8E8; }
+    .law-type.budget { background: rgba(201, 161, 74, 0.2); color: var(--doctrine-gold); }
+
+    /* ================== CTA ================== */
+    #cta { background: linear-gradient(180deg, var(--ink-900), #050810); border-top: 1px solid var(--ink-700); }
+    .cta-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 80px; align-items: center; }
+    .cta-title { font-family: var(--serif); font-size: clamp(36px, 4vw, 56px); line-height: 1.05; margin-bottom: 24px; }
+    .cta-buttons { display: flex; flex-direction: column; gap: 14px; }
+    .cta-buttons .btn { justify-content: space-between; padding: 18px 24px; }
+
+    /* ================== FOOTER ================== */
+    footer {
+      background: #050810;
+      border-top: 1px solid var(--ink-700);
+      padding: 48px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand { font-family: var(--serif); font-size: 24px; font-weight: 600; margin-bottom: 12px; }
+    .footer-tagline { color: var(--ink-300); font-size: 13px; max-width: 320px; }
+    .footer-col h4 {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-200);
+      margin-bottom: 16px;
+      font-family: var(--sans);
+      font-weight: 600;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: var(--ink-300); font-size: 13px; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--doctrine-gold); }
+    .footer-stamp {
+      border-top: 1px solid var(--ink-700);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-stamp .meta { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-300); text-transform: uppercase; }
+    .footer-stamp .integrity {
+      padding: 10px 16px;
+      border: 1px solid var(--doctrine-gold);
+      color: var(--doctrine-gold);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--ink-800);
+      border: 1px solid var(--ink-700);
+      max-width: 540px;
+      padding: 48px;
+      position: relative;
+    }
+    .modal h3 { font-family: var(--serif); font-size: 32px; margin-bottom: 16px; }
+    .modal p { color: var(--ink-200); font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+    .modal .meta-line {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--doctrine-gold);
+      margin-bottom: 24px;
+    }
+    .modal .close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none; border: none; color: var(--ink-300);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+      .manifesto-grid, .two-col, .map-wrap, .roi-grid, .cta-grid, .pillars-header { grid-template-columns: 1fr; gap: 40px; }
+      .principles-grid { grid-template-columns: repeat(2, 1fr); }
+      .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-tiles { grid-template-columns: repeat(2, 1fr); }
+      .laws-wrap { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      section { padding: 80px 0; }
+      .principles-grid, .pillars-grid, .kpi-tiles, .laws-wrap, .footer-grid { grid-template-columns: 1fr; }
+      .editor-bar nav { display: none; }
+      .hero-title { font-size: 48px; }
+      .robotics-block { padding: 32px 20px; }
+      :root { --gutter: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============== EDITOR'S BAR ============== -->
+<header class="editor-bar">
+  <div class="editor-bar-inner">
+    <div class="brand">Россия суверенного труда<span class="dot">.</span></div>
+    <div class="meta">v2.0.3 · обновлено 12.05.2026</div>
+    <nav>
+      <a href="#manifesto">Манифест</a>
+      <a href="#pillars">Опоры</a>
+      <a href="#roadmap">Дорожная карта</a>
+      <a href="#laws">25 законов</a>
+    </nav>
+    <button class="room-btn" onclick="openContactForm('briefing')">Войти в закрытый кабинет</button>
+  </div>
+</header>
+
+<!-- ============== HERO ============== -->
+<section id="hero">
+  <div class="candidate-badge">
+    <span class="who">Гужов&nbsp;С.&nbsp;А.</span>
+    <span class="divider"></span>
+    <span class="role">Новый формат кандидата</span>
+  </div>
+  <div id="hero-bg">
+    <svg id="hero-flow" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+  </div>
+  <div class="hero-vignette"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-title-block">
+<div class="hero-eyebrow">Доктрина · версия 2.0 · Госдума 2026</div>
+        <h1 class="hero-title">Россия<br>суверенного <span class="accent">труда</span></h1>
+        <p class="hero-sub">План на 10 лет. 25 законопроектов. Четыре системные опоры и сквозная прозрачность депутата. Программа с измеримыми показателями, по которым кандидат обязуется отчитываться публично каждый квартал.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#manifesto">Открыть доктрину <span class="arrow">→</span></a>
+          <a class="btn btn-secondary" href="#laws">25 законопроектов</a>
+          <a class="btn btn-ghost" href="#video-reel">Видеоматериалы →</a>
+        </div>
+      </div>
+      <div class="kpi-panel">
+        <div class="kpi-panel-title">
+          <span>Приборная панель программы</span>
+          <span class="live">ОНЛАЙН</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-num">25</div>
+            <div class="kpi-label">Законопроектов готово</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">10<span class="small">лет</span></div>
+            <div class="kpi-label">Горизонт реформ</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">180<span class="small">млрд ₽</span></div>
+            <div class="kpi-label">Инвестиции 2026—2032</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-num">×25</div>
+            <div class="kpi-label">Окупаемость к 2032</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ВИДЕО ============== -->
+<section id="video-reel">
+  <div class="container">
+    <div class="section-label"><span class="num">00</span> Видеоматериалы кандидата</div>
+    <h2 class="h-section" style="margin-bottom: 12px;">Девять сюжетов о доктрине</h2>
+    <p class="prose">Ролики о ключевых смыслах программы — труд, технологии, защита работника, преемственность поколений, прозрачность депутата.</p>
+    <div class="video-grid" id="video-grid"></div>
+  </div>
+</section>
+
+<!-- ============== MANIFESTO ============== -->
+<section id="manifesto">
+  <div class="container">
+    <div class="section-label"><span class="num">01</span> Манифест выбора</div>
+    <div class="manifesto-grid">
+      <div class="manifesto-text">
+        <h2 class="h-section">Развилка одного поколения</h2>
+        <div class="prose">
+          <p>Можно идти проторённой дорогой: компенсировать дефицит кадров привлечением рабочей силы извне, экономить на модернизации, не замечать обесценивания собственного труда.</p>
+          <p>А можно выбрать путь развития — где <b>производительность важнее количества</b>, технология решает то, что раньше решалось числом рабочих рук, а свой работник защищён, обучен и достойно оплачен.</p>
+          <div class="manifesto-quote">Сильная страна — это страна, где каждый труд уважаем, каждый опыт востребован, а каждое рабочее место создаёт достоинство.</div>
+          <p>Это путь сложнее. Он требует инвестиций, законов, политической воли. Но это единственный путь к настоящему суверенитету — не только военному, но <b>трудовому, технологическому, демографическому</b>.</p>
+        </div>
+      </div>
+      <div id="manifesto-chart">
+        <div class="chart-title">Две модели — две траектории до 2036 года</div>
+        <div class="chart-subtitle">Реальная зарплата в защищённых отраслях, индекс 2026 = 100</div>
+        <svg id="bipolar-chart" width="100%" height="380"></svg>
+        <div class="chart-source">Источник: модель программы · базис: Росстат форма П-4 · методология ➔</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PRINCIPLES ============== -->
+<section id="principles">
+  <div class="container">
+    <div class="section-label"><span class="num">02</span> Семь принципов платформы</div>
+    <h2 class="h-section">Доктринальный каркас</h2>
+    <p class="prose" style="margin-bottom: 48px;">Не реактивная программа из требований момента, а доктрина из взаимосвязанных принципов. Каждый принцип проверяется одной цифрой и проходит «региональный тест»: что он даст человеку в Тамбове, Чите, Магадане.</p>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="principle-num">1</div>
+        <div class="principle-title">Достоинство труда</div>
+        <div class="principle-text">Каждое рабочее место — с честной зарплатой, защитой и перспективой. Обесценивание труда российского гражданина недопустимо.</div>
+        <div class="principle-anchor">Метрический якорь · реальная з/п +30%</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">2</div>
+        <div class="principle-title">Производительность вместо экстенсивности</div>
+        <div class="principle-text">Развитие — не «больше рабочих рук», а «выше эффективность каждого часа». Технологии и автоматизация в приоритете над количеством.</div>
+        <div class="principle-anchor">Якорь · отставание РФ в роботизации ×53</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">3</div>
+        <div class="principle-title">Преемственность поколений</div>
+        <div class="principle-text">40+ миллионов пенсионеров — крупнейший в мире резерв профессионального опыта. Этот ресурс должен работать и приносить пользу регионам.</div>
+        <div class="principle-anchor">Якорь · 1 млн активных наставников к 2032</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">4</div>
+        <div class="principle-title">Подготовленная молодёжь</div>
+        <div class="principle-text">Молодое поколение должно расти физически крепким, профессионально подготовленным и цифрово грамотным — готовым к реальным вызовам XXI века.</div>
+        <div class="principle-anchor">Якорь · 5 млн участников Зарницы</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">5</div>
+        <div class="principle-title">Технологический суверенитет</div>
+        <div class="principle-text">Свои роботы, свои станки, свои программные решения. Зависимость от импорта — стратегический риск, снимаемый господдержкой отрасли.</div>
+        <div class="principle-anchor">Якорь · 70% российской робототехники к 2032</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">6</div>
+        <div class="principle-title">Прозрачность депутата</div>
+        <div class="principle-text">Каждое голосование — публично. Каждый рубль бюджета — на виду. Каждый избиратель — соавтор законов через цифровые механизмы.</div>
+        <div class="principle-anchor">Якорь · 100% голосований с пояснением</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">7</div>
+        <div class="principle-title">Развитые регионы</div>
+        <div class="principle-text">Каждый закон проходит региональный тест: что он даст конкретному региону. Без этого — закона не будет.</div>
+        <div class="principle-anchor">Якорь · 89 регионов в охвате</div>
+      </div>
+      <div class="principle-card">
+        <div class="principle-num">∞</div>
+        <div class="principle-title">Системность вместо лозунгов</div>
+        <div class="principle-text">Все 6 принципов работают как взаимно усиливающаяся система: профсоюз защищает рост зарплат от роботизации; роботы освобождают молодёжь для квалифицированного труда.</div>
+        <div class="principle-anchor">Якорь · ×25 окупаемость программы</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PILLARS ============== -->
+<section id="pillars">
+  <div class="container">
+    <div class="section-label"><span class="num">03</span> Четыре опоры</div>
+    <div class="pillars-header">
+      <div>
+        <h2 class="h-section">Инженерная конструкция программы</h2>
+      </div>
+      <p class="prose">Четыре системные опоры плюс сквозное направление прозрачности. Каждая опора имеет проблему, решение, бюджет, дорожную карту и измеримые показатели. На каждой плашке — общее число готовых законопроектов, которые вносит кандидат по направлению. Опоры работают синергично — что показывает хордовая диаграмма ниже.</p>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar union">
+        <div class="pillar-code">Направление 01</div>
+        <div class="pillar-name">Профсоюз Труд-Будущее</div>
+        <div class="pillar-tagline">Современная защита труда</div>
+        <div class="pillar-bills"><span class="b-num">5</span> законопроектов · №1—5</div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Активные пользователи</div>
+          <div class="pillar-kpi-val">20→35<span class="delta">+75%</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Реакция на жалобу</div>
+          <div class="pillar-kpi-val">24ч<span class="delta">×50 быстрее</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Бюджет за 5 лет</div>
+          <div class="pillar-kpi-val">15 млрд ₽</div>
+        </div>
+      </div>
+      <div class="pillar youth">
+        <div class="pillar-code">Направление 02</div>
+        <div class="pillar-name">Зарница Победа</div>
+        <div class="pillar-tagline">Подготовленное поколение</div>
+        <div class="pillar-bills"><span class="b-num">5</span> законопроектов · №6—10</div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Участники программы</div>
+          <div class="pillar-kpi-val">1.2→5 млн<span class="delta">+317%</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Региональные полигоны</div>
+          <div class="pillar-kpi-val">89<span class="delta">все регионы</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Бюджет за 5 лет</div>
+          <div class="pillar-kpi-val">25 млрд ₽</div>
+        </div>
+      </div>
+      <div class="pillar mentor">
+        <div class="pillar-code">Направление 03</div>
+        <div class="pillar-name">Федеральный Наставник</div>
+        <div class="pillar-tagline">Опыт старших на регионы</div>
+        <div class="pillar-bills"><span class="b-num">5</span> законопроектов · №11—15</div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Активные наставники</div>
+          <div class="pillar-kpi-val">50К→1М<span class="delta">×20</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Дефицит кадров в МСП</div>
+          <div class="pillar-kpi-val">−20%<span class="delta">в малых городах</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Бюджет за 5 лет</div>
+          <div class="pillar-kpi-val">55 млрд ₽</div>
+        </div>
+      </div>
+      <div class="pillar tech">
+        <div class="pillar-code">Направление 04</div>
+        <div class="pillar-name">НейроТех</div>
+        <div class="pillar-tagline">Технологический ответ</div>
+        <div class="pillar-bills"><span class="b-num">5</span> законопроектов · №16—20</div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Роботов на 10К работников</div>
+          <div class="pillar-kpi-val">19→194<span class="delta">×10</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Производительность труда</div>
+          <div class="pillar-kpi-val">+30%<span class="delta">к базису</span></div>
+        </div>
+        <div class="pillar-kpi">
+          <div class="pillar-kpi-label">Бюджет за 5 лет</div>
+          <div class="pillar-kpi-val">80 млрд ₽</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="synergy-chart">
+      <div class="chart-title">Хордовая диаграмма синергий — как опоры усиливают друг друга</div>
+      <div class="chart-subtitle">Толщина каждой ленты — интенсивность взаимного усиления опор. Число внутри дуги — суммарный «индекс связности» опоры со всеми остальными. Наведите на ленту или сегмент — детали в подсказке.</div>
+      <svg id="synergy-graph" width="100%" height="560"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PILLAR 3 (МЕНТОР) DEEP DIVE ============== -->
+<section id="pillar-mentor-deep" style="border-top-color: var(--pillar-mentor) !important;">
+  <div class="container">
+    <div class="pillar-header-deep">
+      <span class="pillar-badge" style="border-color: var(--pillar-mentor); color: var(--pillar-mentor);">Направление 03 · Федеральный Наставник</span>
+      <span class="caption">Опыт старших поколений работает на регионы</span>
+    </div>
+    <h2 class="h-section">Главная цифра кампании</h2>
+    <p class="prose">Сорок миллионов пенсионеров — это не социальная нагрузка. Это крупнейший в мире резерв профессионального опыта, выключенный из активной экономики из-за устаревших правил индексации и отсутствия единой платформы. Среди них — врачи, инженеры, педагоги, агрономы с 30—40-летним стажем.</p>
+
+    <div class="robotics-block" style="border-top: 3px solid var(--pillar-mentor);">
+      <div class="robotics-headline">Россия — <span class="accent" style="color: var(--pillar-mentor);">40 млн</span> пенсионеров</div>
+      <div class="robotics-strap">Это больше, чем население большинства стран мира. Целые страны — выключенные из экономики носители опыта.</div>
+      <svg id="mentors-chart" height="440"></svg>
+      <div class="robotics-shock" style="border-left-color: var(--pillar-mentor); background: rgba(45, 122, 74, 0.10);">
+        <div class="num-big" style="color: #4FB47A;">×20</div>
+        <div class="label">рост числа активных наставников — с 50 тыс. до 1 миллиона к 2032 году</div>
+      </div>
+      <div class="chart-source">Источник: Росстат · Социальный фонд России · World Bank Population 2024</div>
+    </div>
+
+    <div class="kpi-tiles">
+      <div class="kpi-tile">
+        <div class="label">Активные наставники</div>
+        <div class="now-to"><span class="from">50&nbsp;тыс.</span><span class="arrow">→</span>1&nbsp;млн</div>
+        <div class="delta up">×20 к 2032</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="label">Дополнительный доход</div>
+        <div class="now-to"><span class="from">—</span><span class="arrow">→</span>25&nbsp;тыс.&nbsp;₽</div>
+        <div class="delta up">в среднем в месяц</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="label">Регионы с интеграцией</div>
+        <div class="now-to"><span class="from">разрозн.</span><span class="arrow">→</span>89</div>
+        <div class="delta up">все регионы</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="label">Молодые специалисты</div>
+        <div class="now-to"><span class="from">—</span><span class="arrow">→</span>+500&nbsp;тыс.</div>
+        <div class="delta up">прошли менторство</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PILLAR 1 (UNION) DEEP DIVE ============== -->
+<section id="pillar-union-deep">
+  <div class="container">
+    <div class="pillar-header-deep">
+      <span class="pillar-badge" style="border-color: var(--pillar-union); color: var(--pillar-union);">Направление 01 · Профсоюз</span>
+      <span class="caption">Цифровая защита труда</span>
+    </div>
+    <h2 class="h-section">От формальной защиты к цифровой инфраструктуре</h2>
+    <div class="two-col">
+      <div class="prose">
+        <p><b>67% работников</b> не видят в профсоюзах реального инструмента защиты — данные ВЦИОМ. Колдоговор есть на 35% предприятий, но действующий — на меньшей части. Реакция на жалобу — недели и месяцы.</p>
+        <p>Новая инфраструктура — единый цифровой кабинет работника с историей трудовой деятельности, электронным колдоговором, прямой связью с инспекцией и юридической помощью 24/7. Гарантия реакции — 24 часа.</p>
+        <p>Защита расширяется на самозанятых и платформенных работников. Профсоюзные бюджеты — публично, показатели эффективности лидеров — в открытом рейтинге.</p>
+      </div>
+      <div id="slope-chart">
+        <div class="chart-title">Целевые показатели 2026 → 2032</div>
+        <div class="chart-subtitle">Сравнение по шести ключевым показателям направления</div>
+        <svg id="slope-svg" width="100%" height="380"></svg>
+        <div class="chart-source">Источник: целевые показатели программы · базис: ВЦИОМ 2024 ➔</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ROADMAP ============== -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-label"><span class="num">04</span> Дорожная карта 2026—2036</div>
+    <h2 class="h-section">Десять лет в шести фазах</h2>
+    <p class="prose">От внесения 25 законопроектов в 2026 году — к выходу программы на самоподдерживающийся режим и экспорту модели в страны ЕАЭС, БРИКС, СНГ к 2036 году. Каждая фаза имеет публичный квартальный отчёт и независимый аудит Счётной палаты в конце года.</p>
+    <div class="phases-grid">
+      <div class="phase-card">
+        <div class="phase-num">Фаза 01</div>
+        <div class="phase-year">2026</div>
+        <div class="phase-title">Фундамент</div>
+        <ul class="phase-bullets">
+          <li>25 законопроектов внесены в Госдуму</li>
+          <li>4 цифровые платформы в бета-версии</li>
+          <li>Экспертные советы по каждому направлению</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">10%</span></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Фаза 02</div>
+        <div class="phase-year">2027</div>
+        <div class="phase-title">Пилоты</div>
+        <ul class="phase-bullets">
+          <li>10 пилотных регионов</li>
+          <li>50 тыс. наставников · 5 тыс. роботов</li>
+          <li>5 млн пользователей цифрового профсоюза</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">25%</span></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Фаза 03</div>
+        <div class="phase-year">2028—2029</div>
+        <div class="phase-title">Масштаб</div>
+        <ul class="phase-bullets">
+          <li>89 регионов в охвате</li>
+          <li>Все 25 законов приняты</li>
+          <li>500 тыс. наставников · 50 тыс. роботов</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">55%</span></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Фаза 04</div>
+        <div class="phase-year">2030</div>
+        <div class="phase-title">Аудит</div>
+        <ul class="phase-bullets">
+          <li>Независимая проверка Счётной палатой</li>
+          <li>Публичный отчёт по показателям</li>
+          <li>Корректировка курса по результатам</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">75%</span></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Фаза 05</div>
+        <div class="phase-year">2031—2032</div>
+        <div class="phase-title">Целевые показатели</div>
+        <ul class="phase-bullets">
+          <li>Все плановые показатели достигнуты</li>
+          <li>1 млн активных наставников</li>
+          <li>Робототехника: 194 на 10 тыс. работников</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">90%</span></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">Фаза 06</div>
+        <div class="phase-year">2033—2036</div>
+        <div class="phase-title">Зрелость и экспорт</div>
+        <ul class="phase-bullets">
+          <li>Стабилизация, самоподдерживающаяся модель</li>
+          <li>Экспорт модели в ЕАЭС, БРИКС, СНГ</li>
+          <li>+3—5 трлн ₽ прироста ВВП достигнуто</li>
+        </ul>
+        <div class="phase-progress">Прогресс программы: <span class="pp-val">100%</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top: 64px;">
+      <div class="chart-title">Диаграмма Ганта · четыре направления программы</div>
+      <div class="chart-subtitle">Длительность работ по каждому направлению с маркерами квартальных контрольных точек. Цветовая кодировка совпадает с цветами опор.</div>
+      <div style="background: var(--ink-800); border: 1px solid var(--ink-700); border-radius: 4px; padding: 32px; margin-top: 24px;">
+        <svg id="gantt-chart" width="100%" height="360"></svg>
+        <div class="chart-source" style="margin-top: 16px;">Источник: дорожная карта программы 2026—2036 ➔</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ФИНАНСОВАЯ ОТДАЧА ============== -->
+<section id="roi">
+  <div class="container">
+    <div class="section-label"><span class="num">05</span> Финансово-экономический эффект</div>
+    <h2 class="h-section">180 млрд вложить — 3—5 трлн вернуть</h2>
+    <p class="prose">Программа финансируется из нескольких источников и распределяется по пяти направлениям. Окупаемость ×25—30 в горизонте 5—7 лет. Симулятор ниже даёт играть с уровнем реализации каждого направления — модель пересчитывается в реальном времени.</p>
+
+    <div class="roi-wrap">
+      <div class="roi-grid">
+        <div>
+          <div class="chart-title">Структура затрат · 180 млрд ₽ за 5 лет</div>
+          <div class="chart-subtitle">Sankey-диаграмма потоков от источников финансирования к направлениям</div>
+          <svg id="sankey-chart" height="360"></svg>
+          <div class="chart-source" style="margin-top: 12px;">Источник: финансовая модель программы v2.0 ➔</div>
+        </div>
+        <div class="roi-numbers">
+          <div class="roi-cell spend">
+            <div class="label">Вложения</div>
+            <div class="num">180 млрд ₽</div>
+            <div class="sub">0.15% годового федерального бюджета</div>
+          </div>
+          <div class="roi-cell return">
+            <div class="label">Прирост ВВП</div>
+            <div class="num">3—5 трлн ₽</div>
+            <div class="sub">за счёт роста производительности</div>
+          </div>
+          <div class="multiplier">
+            <div class="x">×25</div>
+            <div class="lab">Окупаемость программы</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="simulator">
+        <div class="sim-title">Симулятор реформ — играйте с цифрами</div>
+        <div class="sim-sub">Двиньте ползунки уровня реализации каждого направления — модель агрегированного эффекта на ВВП, налоговые поступления и занятость пересчитывается мгновенно.</div>
+        <div class="sim-row" data-pillar="union" data-color="var(--pillar-union)" data-impact-gdp="0.4" data-impact-tax="0.5" data-impact-jobs="0.3">
+          <div class="pillar-label"><span class="pillar-dot" style="background: var(--pillar-union);"></span>Профсоюз Труд-Будущее</div>
+          <input type="range" min="0" max="100" value="80" />
+          <div class="val">80%</div>
+        </div>
+        <div class="sim-row" data-pillar="youth" data-color="var(--pillar-youth)" data-impact-gdp="0.5" data-impact-tax="0.4" data-impact-jobs="0.4">
+          <div class="pillar-label"><span class="pillar-dot" style="background: var(--pillar-youth);"></span>Зарница Победа</div>
+          <input type="range" min="0" max="100" value="80" />
+          <div class="val">80%</div>
+        </div>
+        <div class="sim-row" data-pillar="mentor" data-color="var(--pillar-mentor)" data-impact-gdp="0.8" data-impact-tax="0.7" data-impact-jobs="0.9">
+          <div class="pillar-label"><span class="pillar-dot" style="background: var(--pillar-mentor);"></span>Федеральный Наставник</div>
+          <input type="range" min="0" max="100" value="80" />
+          <div class="val">80%</div>
+        </div>
+        <div class="sim-row" data-pillar="tech" data-color="var(--pillar-tech)" data-impact-gdp="2.5" data-impact-tax="1.2" data-impact-jobs="0.6">
+          <div class="pillar-label"><span class="pillar-dot" style="background: var(--pillar-tech);"></span>НейроТех</div>
+          <input type="range" min="0" max="100" value="80" />
+          <div class="val">80%</div>
+        </div>
+        <div class="sim-row" data-pillar="transparency" data-color="var(--pillar-transparency)" data-impact-gdp="0.3" data-impact-tax="0.6" data-impact-jobs="0.2">
+          <div class="pillar-label"><span class="pillar-dot" style="background: var(--pillar-transparency);"></span>Прозрачность депутата</div>
+          <input type="range" min="0" max="100" value="80" />
+          <div class="val">80%</div>
+        </div>
+        <div class="sim-output">
+          <div class="sim-out-cell">
+            <div class="lab">Прирост ВВП к 2032</div>
+            <div class="v" id="out-gdp">+3.6 трлн ₽</div>
+          </div>
+          <div class="sim-out-cell">
+            <div class="lab">Доп. налоговые поступления</div>
+            <div class="v" id="out-tax">+640 млрд ₽</div>
+          </div>
+          <div class="sim-out-cell">
+            <div class="lab">Высокотехнол. рабочих мест</div>
+            <div class="v" id="out-jobs">+96 000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== LAWS ============== -->
+<section id="laws">
+  <div class="container">
+    <div class="section-label"><span class="num">06</span> Закон-машина</div>
+    <h2 class="h-section">25 законопроектов</h2>
+    <p class="prose">Не «обещаю реформу», а «вот 25 готовых документов с проработанной концепцией». Каждая карточка ниже — закон с готовым меморандумом, экспертной оценкой и анализом влияния. Клик — концепция в PDF; со-авторство граждан — через ЕСИА.</p>
+    <div class="laws-wrap" id="laws-pipeline"></div>
+  </div>
+</section>
+
+<!-- ============== CTA ============== -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-grid">
+      <div>
+        <h2 class="cta-title">Это первая версия будущего депутатского кабинета — <em>открытого до выборов</em>.</h2>
+        <p class="prose">Подписка на квартальные отчёты по показателям каждого направления. Доступ к концепциям законопроектов. Участие в общественном со-авторстве поправок. Запрос полной финансовой модели — для стратегических партнёров. Любое обращение — письмо в штаб кандидата.</p>
+      </div>
+      <div class="cta-buttons">
+        <a class="btn btn-primary" onclick="openContactForm('subscribe')">Подписаться на квартальные отчёты <span class="arrow">→</span></a>
+        <a class="btn btn-secondary" onclick="openContactForm('coauthor')">Стать со-автором закона <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" onclick="openContactForm('briefing')">Закрытый кабинет · по приглашению <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Россия суверенного труда</div>
+        <div class="footer-tagline">Доктринальная платформа. Версия 2.0. Все цифры с источниками. Все спорные интерпретации помечены ⚠. Реестр assumptions открыт.</div>
+      </div>
+      <div class="footer-col">
+        <h4>Программа</h4>
+        <ul>
+          <li><a href="#manifesto">Манифест</a></li>
+          <li><a href="#pillars">Четыре опоры</a></li>
+          <li><a href="#laws">25 законопроектов</a></li>
+          <li><a href="#roadmap">Дорожная карта</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Аналитика</h4>
+        <ul>
+          <li><a href="#">Симулятор реформ</a></li>
+          <li><a href="#">Сравнение партий</a></li>
+          <li><a href="#">Методология ➔</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Для команды</h4>
+        <ul>
+          <li><a href="#" onclick="openContactForm('briefing')">Закрытый кабинет</a></li>
+          <li><a href="#" onclick="openContactForm('electoral')">Электоральная аналитика</a></li>
+          <li><a href="#" onclick="openContactForm('lab')">Лаборатория сценариев</a></li>
+          <li><a href="#" onclick="openContactForm('daily')">Ежедневная сводка штаба</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-stamp">
+      <div class="meta">© 2026 · Платформа кандидата · ОИК 202 · Москва</div>
+      <div class="integrity">Заверение достоверности · все цифры проверены 12.05.2026</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Модальное окно с формой письма -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">×</button>
+    <div class="meta-line" id="modal-meta">ЗАКРЫТЫЙ РАЗДЕЛ · ПО ПРИГЛАШЕНИЮ</div>
+    <h3 id="modal-title">Закрытый кабинет</h3>
+    <p id="modal-text">Доступ к разделу выдаётся по приглашению координатора штаба.</p>
+
+    <form class="email-form" id="contact-form" onsubmit="return sendContactEmail(event);">
+      <div class="ef-grid2">
+        <div class="ef-row">
+          <label class="ef-label" for="ef-name">Ваше имя</label>
+          <input id="ef-name" name="name" type="text" required placeholder="Иван Иванов">
+        </div>
+        <div class="ef-row">
+          <label class="ef-label" for="ef-email">Ваша почта</label>
+          <input id="ef-email" name="email" type="email" required placeholder="ivan@example.ru">
+        </div>
+      </div>
+      <div class="ef-row">
+        <label class="ef-label" for="ef-org">Организация · должность <span style="color: var(--ink-500);">(по желанию)</span></label>
+        <input id="ef-org" name="org" type="text" placeholder="например: НИУ ВШЭ, главный аналитик">
+      </div>
+      <div class="ef-row">
+        <label class="ef-label" for="ef-msg">Сообщение</label>
+        <textarea id="ef-msg" name="message" required></textarea>
+      </div>
+      <div class="ef-target">Письмо будет отправлено на адрес: <b>guzhov-sa@ranepa.ru</b></div>
+      <button type="submit" class="btn btn-primary" style="margin-top: 8px; justify-content: center;">Отправить письмо <span class="arrow">→</span></button>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1. HERO ambient flow (sankey-style nodes)
+   ============================================================ */
+(function heroFlow() {
+  const svg = d3.select('#hero-flow');
+  const W = 1600, H = 900;
+  const sources = [
+    { x: 80, y: 200, name: 'Индустрия' },
+    { x: 80, y: 320, name: 'ИТ' },
+    { x: 80, y: 440, name: 'Медицина' },
+    { x: 80, y: 560, name: 'Образование' },
+    { x: 80, y: 680, name: 'АПК' }
+  ];
+  const pillars = [
+    { x: 820, y: 240, name: 'Профсоюз', color: '#C81E2E' },
+    { x: 820, y: 400, name: 'Зарница', color: '#1E5FA8' },
+    { x: 820, y: 560, name: 'ФедНаставник', color: '#2D7A4A' },
+    { x: 820, y: 720, name: 'НейроТех', color: '#D9A21B' }
+  ];
+  const outcomes = [
+    { x: 1500, y: 280, name: 'Зарплаты ↑' },
+    { x: 1500, y: 440, name: 'Производит. ↑' },
+    { x: 1500, y: 600, name: 'Демография ↑' },
+    { x: 1500, y: 720, name: 'Суверенитет ↑' }
+  ];
+  const links = [];
+  sources.forEach((s, i) => pillars.forEach((p, j) => links.push({ s, t: p, c: p.color, w: 1 + (i+j) % 3, delay: (i * 4 + j) * 600 })));
+  pillars.forEach((p, i) => outcomes.forEach((o, j) => links.push({ s: p, t: o, c: p.color, w: 1 + (i+j) % 3, delay: 2400 + (i*4+j) * 600 })));
+
+  const linkGroup = svg.append('g').attr('class', 'links');
+  linkGroup.selectAll('path').data(links).enter().append('path')
+    .attr('d', d => `M${d.s.x},${d.s.y} C${(d.s.x+d.t.x)/2},${d.s.y} ${(d.s.x+d.t.x)/2},${d.t.y} ${d.t.x},${d.t.y}`)
+    .attr('fill', 'none')
+    .attr('stroke', d => d.c)
+    .attr('stroke-width', d => d.w)
+    .attr('stroke-opacity', 0)
+    .attr('stroke-linecap', 'round')
+    .each(function(d) {
+      const path = d3.select(this);
+      const total = this.getTotalLength();
+      path.attr('stroke-dasharray', total).attr('stroke-dashoffset', total);
+      function animate() {
+        path.attr('stroke-dashoffset', total).attr('stroke-opacity', 0.7)
+          .transition().duration(7000).ease(d3.easeCubicInOut)
+          .attr('stroke-dashoffset', -total)
+          .on('end', animate);
+      }
+      setTimeout(animate, d.delay);
+    });
+
+  const drawNode = (data, cls, r, fill) => {
+    const g = svg.append('g').attr('class', cls);
+    g.selectAll('circle').data(data).enter().append('circle')
+      .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', r)
+      .attr('fill', d => d.color || fill).attr('opacity', 0.85);
+  };
+  drawNode(sources, 'src', 8, '#5C7790');
+  drawNode(pillars, 'pil', 14, null);
+  drawNode(outcomes, 'out', 10, '#C9A14A');
+})();
+
+/* ============================================================
+   2. Manifesto bipolar chart
+   ============================================================ */
+(function bipolar() {
+  const svg = d3.select('#bipolar-chart');
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 64, H = 380;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  const margin = { t: 24, r: 80, b: 40, l: 50 };
+  const innerW = W - margin.l - margin.r, innerH = H - margin.t - margin.b;
+  const g = svg.append('g').attr('transform', `translate(${margin.l},${margin.t})`);
+  const years = [2026, 2028, 2030, 2032, 2034, 2036];
+  const extensive = [100, 102, 103, 104, 104, 105];
+  const sovereign = [100, 108, 118, 130, 142, 155];
+  const x = d3.scaleLinear().domain([2026, 2036]).range([0, innerW]);
+  const y = d3.scaleLinear().domain([95, 165]).range([innerH, 0]);
+  // axes
+  g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('d')))
+    .selectAll('text').style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '11px');
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d => d))
+    .selectAll('text').style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '11px');
+  g.selectAll('.domain').style('stroke', 'var(--ink-600)');
+  g.selectAll('.tick line').style('stroke', 'var(--ink-700)');
+
+  const line = d3.line().x((d,i) => x(years[i])).y(d => y(d)).curve(d3.curveCatmullRom);
+  // area
+  const area = d3.area().x((d,i) => x(years[i])).y0(d => y(d - 8)).y1(d => y(d + 8)).curve(d3.curveCatmullRom);
+  g.append('path').datum(sovereign).attr('d', area).attr('fill', 'rgba(63, 166, 122, 0.08)');
+
+  g.append('path').datum(extensive).attr('d', line).attr('fill', 'none').attr('stroke', '#5C7790').attr('stroke-width', 2).attr('stroke-dasharray', '4 4');
+  g.append('path').datum(sovereign).attr('d', line).attr('fill', 'none').attr('stroke', '#3FA67A').attr('stroke-width', 2.5);
+
+  // points
+  g.selectAll('.dot-e').data(extensive).enter().append('circle')
+    .attr('cx', (d,i) => x(years[i])).attr('cy', d => y(d)).attr('r', 3).attr('fill', '#5C7790');
+  g.selectAll('.dot-s').data(sovereign).enter().append('circle')
+    .attr('cx', (d,i) => x(years[i])).attr('cy', d => y(d)).attr('r', 3).attr('fill', '#3FA67A');
+
+  // labels
+  g.append('text').attr('x', x(2036)+8).attr('y', y(105)+4).attr('fill', '#5C7790').style('font-size', '12px').style('font-family', 'JetBrains Mono').text('Экстенсивный +5%');
+  g.append('text').attr('x', x(2036)+8).attr('y', y(155)+4).attr('fill', '#3FA67A').style('font-size', '12px').style('font-family', 'JetBrains Mono').text('Суверенный +55%');
+})();
+
+/* ============================================================
+   3. Synergy force graph
+   ============================================================ */
+(function synergyChord() {
+  const svg = d3.select('#synergy-graph');
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 64;
+  const H = 560;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  // 5 опор. Порядок выбран так, чтобы НейроТех был между ФедНаставником и Профсоюзом
+  // (его самые сильные синергии — самые жирные ленты идут визуально без пересечений)
+  const pillars = [
+    { name: 'Профсоюз',     color: '#C81E2E' },
+    { name: 'Зарница',      color: '#1E5FA8' },
+    { name: 'Прозрачность', color: '#7A6FB8' },
+    { name: 'ФедНаставник', color: '#2D7A4A' },
+    { name: 'НейроТех',     color: '#D9A21B' }
+  ];
+
+  // Симметричная матрица синергий (0..6)
+  // Индексы: 0 Профсоюз · 1 Зарница · 2 Прозрачность · 3 ФедНаставник · 4 НейроТех
+  const matrix = [
+    //         Союз  Зарн  Прозр  Наст  Тех
+    /*Союз */ [ 0,    0,    4,     3,    5 ],
+    /*Зарн */ [ 0,    0,    3,     4,    5 ],
+    /*Прозр*/ [ 4,    3,    0,     3,    3 ],
+    /*Наст */ [ 3,    4,    3,     0,    6 ],
+    /*Тех  */ [ 5,    5,    3,     6,    0 ]
+  ];
+
+  // Описания пар (i < j)
+  const labels = {
+    '0-1': 'Молодёжь, идущая в защищённый высокопроизводительный труд → база нового рынка',
+    '0-2': 'Прозрачные профсоюзные бюджеты и публичный рейтинг лидеров',
+    '0-3': 'Наставничество как форма передачи трудовой культуры и защиты',
+    '0-4': 'Цифровая защита работника от рисков роботизации, фиксация роста зарплат',
+    '1-2': 'Открытые отчёты по Зарнице, публичные рейтинги полигонов и инструкторов',
+    '1-3': 'Наставники-ветераны и действующие специалисты как инструкторы Зарницы',
+    '1-4': 'Школьники с навыками БПЛА и базовой робототехникой',
+    '2-3': 'Публичный рейтинг наставников, прозрачные стипендии и звания',
+    '2-4': 'Открытый реестр отечественной робототехники и индексов автоматизации',
+    '3-4': 'Опытные инженеры передают знания молодым операторам и наладчикам'
+  };
+
+  // Геометрия
+  const outerR = Math.min(W, H) * 0.40;
+  const innerR = outerR - 18;
+  const labelR = outerR + 22;
+
+  const chord = d3.chord().padAngle(0.08).sortSubgroups(d3.descending);
+  const arcGen = d3.arc().innerRadius(innerR).outerRadius(outerR);
+  const ribbonGen = d3.ribbon().radius(innerR - 2);
+
+  const g = svg.append('g').attr('transform', `translate(${W/2}, ${H/2 + 4})`);
+  const chords = chord(matrix);
+
+  // === Ribbons ===
+  const ribbons = g.append('g').attr('class', 'ribbons')
+    .selectAll('path').data(chords).enter().append('path')
+    .attr('d', ribbonGen)
+    .attr('fill', d => {
+      // используем цвет более «связанного» (сильного) конца
+      const i = d.source.index, j = d.target.index;
+      const ti = matrix[i].reduce((a,b) => a+b, 0);
+      const tj = matrix[j].reduce((a,b) => a+b, 0);
+      return ti >= tj ? pillars[i].color : pillars[j].color;
+    })
+    .attr('fill-opacity', 0.42)
+    .attr('stroke', d => {
+      const i = d.source.index, j = d.target.index;
+      const ti = matrix[i].reduce((a,b) => a+b, 0);
+      const tj = matrix[j].reduce((a,b) => a+b, 0);
+      return ti >= tj ? pillars[i].color : pillars[j].color;
+    })
+    .attr('stroke-opacity', 0.6)
+    .attr('stroke-width', 0.5)
+    .style('cursor', 'pointer')
+    .style('transition', 'fill-opacity 0.2s');
+
+  ribbons
+    .on('mouseover', function(event, d) {
+      ribbons.attr('fill-opacity', r => r === d ? 0.85 : 0.06);
+      groupArcs.attr('fill-opacity', a => (a.index === d.source.index || a.index === d.target.index) ? 1 : 0.25);
+      showTip(event, d);
+    })
+    .on('mousemove', moveTip)
+    .on('mouseout', function() {
+      ribbons.attr('fill-opacity', 0.42);
+      groupArcs.attr('fill-opacity', 0.85);
+      hideTip();
+    });
+
+  // === Group arcs (outer) ===
+  const groups = g.append('g').attr('class', 'groups')
+    .selectAll('g').data(chords.groups).enter().append('g');
+
+  const groupArcs = groups.append('path')
+    .attr('d', arcGen)
+    .attr('fill', d => pillars[d.index].color)
+    .attr('fill-opacity', 0.85)
+    .attr('stroke', d => pillars[d.index].color)
+    .attr('stroke-width', 1)
+    .style('cursor', 'pointer')
+    .style('transition', 'fill-opacity 0.2s')
+    .on('mouseover', function(event, d) {
+      ribbons.attr('fill-opacity', r => (r.source.index === d.index || r.target.index === d.index) ? 0.85 : 0.05);
+    })
+    .on('mouseout', function() {
+      ribbons.attr('fill-opacity', 0.42);
+    });
+
+  // Total index inside arc
+  groups.append('text')
+    .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+    .attr('dy', '.35em')
+    .attr('transform', d => `rotate(${d.angle * 180 / Math.PI - 90}) translate(${(innerR + outerR) / 2}) ${d.angle > Math.PI ? 'rotate(180)' : ''}`)
+    .attr('text-anchor', 'middle')
+    .style('fill', '#FFFFFF')
+    .style('font-family', 'JetBrains Mono')
+    .style('font-size', '11px')
+    .style('font-weight', 700)
+    .style('pointer-events', 'none')
+    .text(d => matrix[d.index].reduce((a, b) => a + b, 0));
+
+  // External labels
+  groups.append('text')
+    .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+    .attr('dy', '.35em')
+    .attr('transform', d => `rotate(${d.angle * 180 / Math.PI - 90}) translate(${labelR}) ${d.angle > Math.PI ? 'rotate(180)' : ''}`)
+    .attr('text-anchor', d => d.angle > Math.PI ? 'end' : null)
+    .style('fill', d => pillars[d.index].color)
+    .style('font-family', 'Manrope')
+    .style('font-size', '15px')
+    .style('font-weight', 700)
+    .style('letter-spacing', '-0.005em')
+    .text(d => pillars[d.index].name);
+
+  // Sublabel — "индекс связности"
+  groups.append('text')
+    .each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+    .attr('dy', '.35em')
+    .attr('transform', d => `rotate(${d.angle * 180 / Math.PI - 90}) translate(${labelR}) rotate(${d.angle > Math.PI ? 180 : 0}) translate(0, 16)`)
+    .attr('text-anchor', d => d.angle > Math.PI ? 'end' : null)
+    .style('fill', 'var(--ink-300)')
+    .style('font-family', 'JetBrains Mono')
+    .style('font-size', '10px')
+    .style('letter-spacing', '0.08em')
+    .text(d => `индекс ${matrix[d.index].reduce((a,b)=>a+b,0)}`);
+
+  // Center
+  g.append('text').attr('y', -8).attr('text-anchor', 'middle')
+    .style('fill', 'var(--doctrine-gold)')
+    .style('font-family', 'JetBrains Mono')
+    .style('font-size', '10px')
+    .style('letter-spacing', '0.18em')
+    .text('СИНЕРГИИ');
+  g.append('text').attr('y', 10).attr('text-anchor', 'middle')
+    .style('fill', 'var(--ink-300)')
+    .style('font-family', 'JetBrains Mono')
+    .style('font-size', '9px')
+    .style('letter-spacing', '0.12em')
+    .text('5 ОПОР · 10 СВЯЗЕЙ');
+
+  // === Tooltip ===
+  const tip = d3.select('#synergy-chart').append('div').attr('class', 'chord-tip');
+  function showTip(event, d) {
+    const i = Math.min(d.source.index, d.target.index);
+    const j = Math.max(d.source.index, d.target.index);
+    const intensity = matrix[d.source.index][d.target.index];
+    tip.html(`
+      <div class="chord-tip-eyebrow">Синергия · ${intensity}/6</div>
+      <div class="chord-tip-pair" style="color: ${pillars[i].color};">${pillars[i].name}<span class="sep">↔</span><span style="color: ${pillars[j].color};">${pillars[j].name}</span></div>
+      <div class="chord-tip-text">${labels[i + '-' + j]}</div>
+    `);
+    moveTip(event);
+    tip.style('opacity', 1);
+  }
+  function moveTip(event) {
+    const rect = document.getElementById('synergy-chart').getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const tipW = tip.node().offsetWidth || 280;
+    const tipH = tip.node().offsetHeight || 100;
+    const left = x + 16 + tipW > rect.width ? x - 16 - tipW : x + 16;
+    const top = y + 16 + tipH > rect.height ? y - 16 - tipH : y + 16;
+    tip.style('left', Math.max(8, left) + 'px').style('top', Math.max(8, top) + 'px');
+  }
+  function hideTip() { tip.style('opacity', 0); }
+})();
+
+/* ============================================================
+   4. Сравнение Россия 40 млн пенсионеров vs население стран мира
+   ============================================================ */
+(function mentorsChart() {
+  const svg = d3.select('#mentors-chart');
+  if (svg.empty()) return;
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 96, H = 440;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  // Население стран мира (млн, оценка ООН 2024) vs число пенсионеров РФ
+  const data = [
+    { c: 'Аргентина',             v: 47, flag: '🇦🇷', type: 'country' },
+    { c: 'Канада',                v: 41, flag: '🇨🇦', type: 'country' },
+    { c: 'Россия · пенсионеры',   v: 40, flag: '🇷🇺', type: 'highlight' },
+    { c: 'Польша',                v: 37, flag: '🇵🇱', type: 'country' },
+    { c: 'Австралия',             v: 27, flag: '🇦🇺', type: 'country' },
+    { c: 'Нидерланды',            v: 18, flag: '🇳🇱', type: 'country' },
+    { c: 'Бельгия',               v: 12, flag: '🇧🇪', type: 'country' },
+    { c: 'Швеция',                v: 11, flag: '🇸🇪', type: 'country' }
+  ];
+  const margin = { t: 12, r: 100, b: 24, l: 220 };
+  const innerW = W - margin.l - margin.r, innerH = H - margin.t - margin.b;
+  const g = svg.append('g').attr('transform', `translate(${margin.l},${margin.t})`);
+  const y = d3.scaleBand().domain(data.map(d => d.c)).range([0, innerH]).padding(0.28);
+  const x = d3.scaleLinear().domain([0, 52]).range([0, innerW]);
+
+  g.selectAll('rect').data(data).enter().append('rect')
+    .attr('x', 0).attr('y', d => y(d.c)).attr('height', y.bandwidth())
+    .attr('fill', d => d.type === 'highlight' ? '#2D7A4A' : '#5C7790')
+    .attr('fill-opacity', d => d.type === 'highlight' ? 1 : 0.55)
+    .attr('width', 0)
+    .transition().duration(900).delay((d,i) => i * 100).ease(d3.easeCubicOut)
+    .attr('width', d => x(d.v));
+
+  g.selectAll('.lab').data(data).enter().append('text')
+    .attr('x', -16).attr('y', d => y(d.c) + y.bandwidth()/2 + 4)
+    .attr('text-anchor', 'end')
+    .style('fill', d => d.type === 'highlight' ? '#4FB47A' : 'var(--ink-100)')
+    .style('font-weight', d => d.type === 'highlight' ? 700 : 500)
+    .style('font-family', 'Manrope').style('font-size', '13px')
+    .text(d => `${d.flag}  ${d.c}`);
+
+  g.selectAll('.val').data(data).enter().append('text')
+    .attr('x', d => x(d.v) + 8).attr('y', d => y(d.c) + y.bandwidth()/2 + 5)
+    .style('fill', d => d.type === 'highlight' ? '#4FB47A' : 'var(--ink-200)')
+    .style('font-family', 'JetBrains Mono').style('font-size', '14px').style('font-weight', 600)
+    .style('opacity', 0)
+    .text(d => d.v + ' млн')
+    .transition().duration(400).delay((d,i) => 900 + i * 100).style('opacity', 1);
+
+  // подпись для подчёркнутого ряда
+  g.append('text')
+    .attr('x', innerW).attr('y', y('Россия · пенсионеры') + y.bandwidth()/2 + 24)
+    .attr('text-anchor', 'end')
+    .style('fill', '#4FB47A').style('font-family', 'JetBrains Mono').style('font-size', '10px').style('letter-spacing', '0.1em')
+    .text('БОЛЬШЕ, ЧЕМ ВСЁ НАСЕЛЕНИЕ ПОЛЬШИ');
+})();
+
+/* ============================================================
+   5. Slope chart (Direction 1)
+   ============================================================ */
+(function slope() {
+  const svg = d3.select('#slope-svg');
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 56, H = 380;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+  const data = [
+    { k: 'Пользователи цифрового профсоюза', a: 20, b: 35, unit: 'млн', good: true },
+    { k: 'Предприятия с реальным колдоговором', a: 35, b: 80, unit: '%', good: true },
+    { k: 'Реакция на жалобу', a: 100, b: 2, unit: '%', good: true, inverse: true },
+    { k: 'Реальная зарплата (защ. отрасли)', a: 100, b: 130, unit: 'инд.', good: true },
+    { k: 'Нелегальные переработки', a: 100, b: 50, unit: '%', good: true, inverse: true },
+    { k: 'Самозанятые в защите', a: 5, b: 60, unit: '%', good: true }
+  ];
+  const margin = { t: 30, r: 240, b: 40, l: 60 };
+  const innerW = W - margin.l - margin.r, innerH = H - margin.t - margin.b;
+  const g = svg.append('g').attr('transform', `translate(${margin.l},${margin.t})`);
+
+  const xLeft = 40, xRight = innerW - 40;
+  // axis labels
+  g.append('text').attr('x', xLeft).attr('y', -10).attr('text-anchor', 'middle').style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '11px').text('2026');
+  g.append('text').attr('x', xRight).attr('y', -10).attr('text-anchor', 'middle').style('fill', 'var(--doctrine-gold)').style('font-family', 'JetBrains Mono').style('font-size', '11px').text('2032');
+
+  // normalize each metric to position in [0,1]
+  data.forEach((d, i) => {
+    const max = Math.max(d.a, d.b);
+    const min = Math.min(d.a, d.b);
+    d.aN = d.inverse ? 1 - (d.a - min)/(max-min+0.0001) : (d.a - min)/(max-min+0.0001);
+    d.bN = d.inverse ? 1 - (d.b - min)/(max-min+0.0001) : (d.b - min)/(max-min+0.0001);
+  });
+  const yScale = d3.scaleLinear().domain([0, data.length - 1]).range([10, innerH - 10]);
+
+  data.forEach((d, i) => {
+    const y0 = yScale(i);
+    const yEnd = y0; // simple horizontal slope row
+    g.append('line').attr('x1', xLeft).attr('y1', y0).attr('x2', xRight).attr('y2', y0)
+      .attr('stroke', '#1A2138').attr('stroke-width', 1).attr('stroke-dasharray', '2 4');
+    g.append('circle').attr('cx', xLeft).attr('cy', y0).attr('r', 5).attr('fill', '#5C7790');
+    g.append('circle').attr('cx', xRight).attr('cy', y0).attr('r', 7).attr('fill', '#3FA67A');
+    g.append('text').attr('x', xLeft - 10).attr('y', y0 + 4).attr('text-anchor', 'end').style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '12px').text(d.a + d.unit);
+    g.append('text').attr('x', xRight + 12).attr('y', y0 - 4).style('fill', 'var(--ink-100)').style('font-family', 'JetBrains Mono').style('font-size', '14px').style('font-weight', 600).text(d.b + d.unit);
+    g.append('text').attr('x', xRight + 12).attr('y', y0 + 14).style('fill', '#3FA67A').style('font-family', 'JetBrains Mono').style('font-size', '10px').text(d.inverse ? `−${Math.round((1-d.b/d.a)*100)}%` : `+${Math.round((d.b/d.a-1)*100)}%`);
+    g.append('text').attr('x', xLeft + (xRight - xLeft)/2).attr('y', y0 - 8).attr('text-anchor', 'middle').style('fill', 'var(--ink-200)').style('font-family', 'Manrope').style('font-size', '11px').text(d.k);
+  });
+})();
+
+/* ============================================================
+   6. Видеогалерея — 9 зацикленных роликов
+   ============================================================ */
+(function videoReel() {
+  const videos = [
+    { file: '07195525aaf353cc73e08d2d514111a5.mp4', title: 'Зарница Победа' },
+    { file: '0f91598037aeefb07144c042719d4835.mp4', title: 'РосНейроТех' },
+    { file: '404bc7d11e45b9798d768ab03fecca66.mp4', title: 'Россия суверенного труда' },
+    { file: '54d776fef0b8f2ebf5f125dbc460e26f.mp4', title: 'Профсоюз Труд-Будущее' },
+    { file: '8b687dfafc2ed62adbd3622d7f575a35.mp4', title: 'Открытый депутат' },
+    { file: '9fc698239ff8f8d70ae1c3ebca40c7bc.mp4', title: 'Суверенное развитие' },
+    { file: 'a81ebd6cc2921361b12071823235139a.mp4', title: 'Достойная работа. Сильная семья. Своя технология' },
+    { file: 'c0fe0b89b22a9d07f7cefbc5651b879c.mp4', title: 'Профсоюз Труд-Будущее' },
+    { file: 'd190796175cb75f08027310e1bc04022.mp4', title: 'Федеральный Наставник' }
+  ];
+  const grid = document.getElementById('video-grid');
+  if (!grid) return;
+  videos.forEach((item) => {
+    const tile = document.createElement('div');
+    tile.className = 'video-tile';
+    tile.innerHTML = `
+      <video src="video/${item.file}" autoplay muted loop playsinline preload="metadata"></video>
+      <div class="vt-label">${item.title}</div>
+    `;
+    tile.addEventListener('click', () => {
+      const v = tile.querySelector('video');
+      v.muted = !v.muted;
+      tile.querySelector('.vt-label').textContent = v.muted ? item.title : item.title + ' · звук включён';
+    });
+    grid.appendChild(tile);
+  });
+})();
+
+/* ============================================================
+   Диаграмма Ганта · 4 направления
+   ============================================================ */
+(function gantt() {
+  const svg = d3.select('#gantt-chart');
+  if (svg.empty()) return;
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 64, H = 360;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const tracks = [
+    { id: 'union',  name: 'Профсоюз Труд-Будущее',  color: '#C81E2E',
+      bars: [ { from: 2026.2, to: 2026.9, label: 'Концепция' },
+              { from: 2027.0, to: 2027.7, label: 'Платформа' },
+              { from: 2027.7, to: 2028.9, label: 'Пилот 10 регионов' },
+              { from: 2029.0, to: 2030.9, label: 'Федеральное внедрение' },
+              { from: 2031.0, to: 2032.0, label: 'Достижение целевых показателей' } ] },
+    { id: 'youth', name: 'Зарница Победа', color: '#1E5FA8',
+      bars: [ { from: 2026.0, to: 2026.9, label: 'Концепция, межведомственный штаб' },
+              { from: 2026.5, to: 2027.9, label: 'Подготовка 10 тыс. инструкторов' },
+              { from: 2027.5, to: 2028.9, label: 'Внедрение во всех школах' },
+              { from: 2028.5, to: 2029.9, label: 'Расширение на СПО и вузы' },
+              { from: 2029.5, to: 2032.0, label: 'Всероссийские финалы ежегодно' } ] },
+    { id: 'mentor', name: 'Федеральный Наставник', color: '#2D7A4A',
+      bars: [ { from: 2026.0, to: 2026.7, label: 'Запуск платформы (бета)' },
+              { from: 2026.5, to: 2027.9, label: 'Пилот: 7 регионов, 50 тыс. наставников' },
+              { from: 2027.0, to: 2027.9, label: 'Налоговый режим «Наставник»' },
+              { from: 2027.7, to: 2029.9, label: 'Масштаб: 500 тыс. наставников' },
+              { from: 2030.0, to: 2032.0, label: 'Зрелость: 1 млн наставников' } ] },
+    { id: 'tech', name: 'НейроТех', color: '#D9A21B',
+      bars: [ { from: 2026.0, to: 2026.7, label: 'Реестр отечественной робототехники' },
+              { from: 2026.5, to: 2027.9, label: 'Льготы и лизинг' },
+              { from: 2027.5, to: 2028.9, label: 'Пилоты в ЖКХ, АПК, стройке' },
+              { from: 2027.7, to: 2029.5, label: 'Подготовка 50 тыс. операторов' },
+              { from: 2029.5, to: 2032.0, label: 'Масштаб, выход на экспорт' } ] }
+  ];
+
+  const margin = { t: 36, r: 30, b: 36, l: 220 };
+  const innerW = W - margin.l - margin.r;
+  const innerH = H - margin.t - margin.b;
+  const g = svg.append('g').attr('transform', `translate(${margin.l},${margin.t})`);
+
+  const xScale = d3.scaleLinear().domain([2026, 2032]).range([0, innerW]);
+  const yScale = d3.scaleBand().domain(tracks.map(t => t.id)).range([0, innerH]).padding(0.45);
+
+  // вертикальная сетка по годам
+  const years = [2026,2027,2028,2029,2030,2031,2032];
+  g.selectAll('.grid').data(years).enter().append('line')
+    .attr('x1', d => xScale(d)).attr('x2', d => xScale(d))
+    .attr('y1', 0).attr('y2', innerH)
+    .attr('stroke', '#1A2138').attr('stroke-dasharray', '2 5');
+  // подписи годов сверху
+  g.selectAll('.yr').data(years).enter().append('text')
+    .attr('x', d => xScale(d)).attr('y', -14).attr('text-anchor', 'middle')
+    .style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '11px').text(d => d);
+
+  // подписи треков слева
+  tracks.forEach(t => {
+    const y0 = yScale(t.id) + yScale.bandwidth() / 2 + 4;
+    g.append('text').attr('x', -16).attr('y', y0).attr('text-anchor', 'end')
+      .style('fill', t.color).style('font-family', 'Manrope').style('font-size', '13px').style('font-weight', 700)
+      .text(t.name);
+    // цветовая полоса
+    g.append('rect').attr('x', -8).attr('y', yScale(t.id))
+      .attr('width', 4).attr('height', yScale.bandwidth())
+      .attr('fill', t.color).attr('opacity', 0.6);
+  });
+
+  // бары + контрольные точки
+  tracks.forEach(t => {
+    const yPos = yScale(t.id);
+    const h = yScale.bandwidth();
+    t.bars.forEach((b, i) => {
+      const x0 = xScale(b.from);
+      const x1 = xScale(b.to);
+      const rect = g.append('rect')
+        .attr('x', x0).attr('y', yPos)
+        .attr('width', 0).attr('height', h)
+        .attr('fill', t.color).attr('fill-opacity', 0.45 + i * 0.08)
+        .attr('stroke', t.color).attr('stroke-width', 1)
+        .attr('rx', 2)
+        .style('cursor', 'pointer');
+      rect.append('title').text(`${t.name}
+${Math.floor(b.from)} Q${Math.round((b.from%1)*4)+1} — ${Math.floor(b.to)} Q${Math.round((b.to%1)*4)+1}
+${b.label}`);
+      rect.transition().duration(800).delay(i * 100).attr('width', x1 - x0);
+      // контрольная точка в конце фазы
+      g.append('circle').attr('cx', x1).attr('cy', yPos + h / 2).attr('r', 4)
+        .attr('fill', '#C9A14A').attr('stroke', 'var(--ink-900)').attr('stroke-width', 1.5);
+    });
+  });
+
+  // подпись «сегодня» (май 2026 = 2026.33)
+  const today = 2026.33;
+  g.append('line').attr('x1', xScale(today)).attr('x2', xScale(today))
+    .attr('y1', -4).attr('y2', innerH + 4)
+    .attr('stroke', '#E64254').attr('stroke-width', 2).attr('stroke-dasharray', '4 3');
+  g.append('text').attr('x', xScale(today)).attr('y', -22).attr('text-anchor', 'middle')
+    .style('fill', '#E64254').style('font-family', 'JetBrains Mono').style('font-size', '10px').style('letter-spacing', '0.1em').text('СЕГОДНЯ');
+})();
+
+/* ============================================================
+   8. Потоковая диаграмма — структура финансирования
+   ============================================================ */
+(function sankey() {
+  const svg = d3.select('#sankey-chart');
+  const wrap = svg.node().parentNode;
+  const W = wrap.clientWidth - 0, H = 360;
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const data = {
+    nodes: [
+      { name: 'Перераспределение взносов', cat: 'src' },
+      { name: 'Минтруд гранты', cat: 'src' },
+      { name: 'Нацпроект Молодёжь', cat: 'src' },
+      { name: 'Бюджет программы', cat: 'src' },
+      { name: 'Профсоюз', cat: 'pillar', color: '#C81E2E' },
+      { name: 'Зарница', cat: 'pillar', color: '#1E5FA8' },
+      { name: 'ФедНаставник', cat: 'pillar', color: '#2D7A4A' },
+      { name: 'НейроТех', cat: 'pillar', color: '#D9A21B' },
+      { name: 'Прозрачность', cat: 'pillar', color: '#7A6FB8' }
+    ],
+    links: [
+      { source: 0, target: 4, value: 8 },
+      { source: 1, target: 4, value: 7 },
+      { source: 2, target: 5, value: 25 },
+      { source: 3, target: 6, value: 55 },
+      { source: 3, target: 7, value: 80 },
+      { source: 3, target: 8, value: 5 }
+    ]
+  };
+  const sankey = d3.sankey().nodeWidth(14).nodePadding(14).extent([[0, 10], [W, H - 10]]);
+  const graph = sankey({ nodes: data.nodes.map(d => ({...d})), links: data.links.map(d => ({...d})) });
+
+  svg.append('g').selectAll('path').data(graph.links).enter().append('path')
+    .attr('d', d3.sankeyLinkHorizontal())
+    .attr('stroke', d => d.target.color || '#5C7790')
+    .attr('stroke-opacity', 0.35)
+    .attr('stroke-width', d => Math.max(1, d.width))
+    .attr('fill', 'none');
+
+  const node = svg.append('g').selectAll('g').data(graph.nodes).enter().append('g');
+  node.append('rect').attr('x', d => d.x0).attr('y', d => d.y0).attr('height', d => d.y1 - d.y0).attr('width', d => d.x1 - d.x0)
+    .attr('fill', d => d.color || '#5C7790');
+  node.append('text').attr('x', d => d.x0 < W/2 ? d.x1 + 6 : d.x0 - 6).attr('y', d => (d.y0 + d.y1)/2).attr('dy', 4)
+    .attr('text-anchor', d => d.x0 < W/2 ? 'start' : 'end')
+    .style('fill', 'var(--ink-100)').style('font-family', 'Manrope').style('font-size', '11px').style('font-weight', 500)
+    .text(d => d.name);
+  node.append('text').attr('x', d => d.x0 < W/2 ? d.x1 + 6 : d.x0 - 6).attr('y', d => (d.y0 + d.y1)/2 + 14)
+    .attr('text-anchor', d => d.x0 < W/2 ? 'start' : 'end')
+    .style('fill', 'var(--ink-300)').style('font-family', 'JetBrains Mono').style('font-size', '10px')
+    .text(d => `${d.value} млрд ₽`);
+})();
+
+/* ============================================================
+   9. Simulator
+   ============================================================ */
+(function simulator() {
+  const rows = document.querySelectorAll('.sim-row');
+  function recalc() {
+    let gdp = 0, tax = 0, jobs = 0;
+    rows.forEach(r => {
+      const input = r.querySelector('input');
+      const val = +input.value;
+      r.querySelector('.val').textContent = val + '%';
+      gdp += val/100 * +r.dataset.impactGdp;
+      tax += val/100 * +r.dataset.impactTax;
+      jobs += val/100 * +r.dataset.impactJobs;
+    });
+    document.getElementById('out-gdp').textContent = '+' + gdp.toFixed(1) + ' трлн ₽';
+    document.getElementById('out-tax').textContent = '+' + Math.round(tax * 200) + ' млрд ₽';
+    document.getElementById('out-jobs').textContent = '+' + Math.round(jobs * 40000).toLocaleString('ru-RU');
+  }
+  rows.forEach(r => r.querySelector('input').addEventListener('input', recalc));
+  recalc();
+})();
+
+/* ============================================================
+   10. Laws pipeline
+   ============================================================ */
+(function laws() {
+  const laws = {
+    union: { title: 'Профсоюз', color: 'union', items: [
+      { n: 1, t: 'ФЗ «О цифровом профсоюзе и социальном партнёрстве»', type: 'new' },
+      { n: 2, t: 'Поправки в ТК РФ, гл. 58', type: 'edit' },
+      { n: 3, t: 'Поправки в ФЗ-10 — включение самозанятых', type: 'edit' },
+      { n: 4, t: 'Поправки в НК РФ — налоговый вычет за активный колдоговор', type: 'edit' },
+      { n: 5, t: 'ФЗ «Об общественной аудиторской отчётности профсоюзов»', type: 'new' }
+    ]},
+    youth: { title: 'Зарница', color: 'youth', items: [
+      { n: 6, t: 'Поправки в ФЗ-273 — модуль «Зарница Победа»', type: 'edit' },
+      { n: 7, t: 'ФЗ «О военно-патриотическом воспитании молодёжи»', type: 'new' },
+      { n: 8, t: 'Поправки в нацпроект «Молодёжь и дети»', type: 'edit' },
+      { n: 9, t: 'Поправки в ФЗ-31 «О мобилизационной подготовке»', type: 'edit' },
+      { n: 10, t: 'Бюджетная поправка — 25 млрд ₽ за 5 лет', type: 'budget' }
+    ]},
+    mentor: { title: 'ФедНаставник', color: 'mentor', items: [
+      { n: 11, t: 'Поправки в ФЗ-400 — индексация для наставников', type: 'edit' },
+      { n: 12, t: 'ФЗ «О профессиональном наставничестве»', type: 'new' },
+      { n: 13, t: 'Поправки в НК РФ — режим «Наставник» (4—6%)', type: 'edit' },
+      { n: 14, t: 'Поправки в ФЗ-1032-1 — учёт наставничества', type: 'edit' },
+      { n: 15, t: 'ФЗ о грантах регионам за привлечение наставников', type: 'new' }
+    ]},
+    tech: { title: 'НейроТех', color: 'tech', items: [
+      { n: 16, t: 'ФЗ «О стимулировании промышленной роботизации»', type: 'new' },
+      { n: 17, t: 'Поправки в ФЗ-115 — квоты vs автоматизация отрасли', type: 'edit' },
+      { n: 18, t: 'Поправки в НК РФ — инвестиционный вычет 50%', type: 'edit' },
+      { n: 19, t: 'Поправки в ФЗ-488 «О промполитике» — приоритет в госзакупках', type: 'edit' },
+      { n: 20, t: 'ФЗ о льготном лизинге роботов', type: 'new' }
+    ]},
+    transparency: { title: 'Прозрачность', color: 'transparency', items: [
+      { n: 21, t: 'ФЗ «Об открытом голосовании депутата ГД»', type: 'new' },
+      { n: 22, t: 'Поправки в Регламент ГД — видеотрансляция комитетов', type: 'edit' },
+      { n: 23, t: 'ФЗ «О гражданском мандате и отзыве депутата»', type: 'new' },
+      { n: 24, t: 'Поправки в ФЗ-3 — обязательный квартальный отчёт', type: 'edit' },
+      { n: 25, t: 'ФЗ «О краудсорсинге законодательных инициатив»', type: 'new' }
+    ]}
+  };
+  const wrap = document.getElementById('laws-pipeline');
+  Object.entries(laws).forEach(([key, col]) => {
+    const c = document.createElement('div');
+    c.className = `law-column ${col.color}`;
+    let html = `<div class="law-column-title">${col.title}</div>`;
+    col.items.forEach(it => {
+      const typeLabel = it.type === 'new' ? 'НОВЫЙ' : (it.type === 'edit' ? 'ПОПРАВКА' : 'БЮДЖЕТ');
+      html += `<div class="law-card" onclick="openLawForm('${it.n}')">
+        <div class="law-num">№${it.n}</div>
+        <div>
+          <div class="law-title">${it.t}</div>
+          <div class="law-type ${it.type}">${typeLabel}</div>
+        </div>
+      </div>`;
+    });
+    c.innerHTML = html;
+    wrap.appendChild(c);
+  });
+})();
+
+/* ============================================================
+   11. Контактная форма (письмо на guzhov-sa@ranepa.ru)
+   ============================================================ */
+const CONTACT_EMAIL = 'guzhov-sa@ranepa.ru';
+const contactPresets = {
+  briefing:  { title: 'Закрытый кабинет',                     meta: 'ЗАКРЫТЫЙ РАЗДЕЛ · ПО ПРИГЛАШЕНИЮ',     desc: 'Доступ к закрытому кабинету выдаётся по приглашению координатора штаба. Внутри — полная финансовая модель программы, меморандумы по 25 законопроектам, реестр рисков, документы о намерениях.', subject: 'Запрос доступа · Закрытый кабинет' },
+  subscribe: { title: 'Подписка на квартальные отчёты',       meta: 'ОТКРЫТО · ПОДПИСКА',                   desc: 'Каждый квартал — публичный отчёт по показателям каждого из 5 направлений: что достигнуто, что отстаёт, что скорректировано.',                                                              subject: 'Подписка на квартальные отчёты' },
+  coauthor:  { title: 'Со-авторство законопроекта',           meta: 'ГРАЖДАНСКИЙ РАЗДЕЛ · ЕСИА',            desc: 'Предложите поправку к концепции одного из 25 законопроектов. Самые востребованные поправки попадают в депутатскую рабочую группу.',                                                       subject: 'Со-авторство законопроекта' },
+  partner:   { title: 'Запрос финансовой модели',             meta: 'ПАРТНЁРСКИЙ РАЗДЕЛ · СОГЛАШЕНИЕ',      desc: 'Полная финансовая модель программы — расчёты окупаемости по каждому направлению и сценарии стресс-теста. Предоставляется после подписания соглашения о конфиденциальности.',          subject: 'Запрос финансовой модели программы' },
+  electoral: { title: 'Электоральная аналитика',              meta: 'ЗАКРЫТО · ШТАБ',                       desc: 'Электоральная статистика ОИК 202 по УИКам, демографические профили, атлас портретов избирателей, лаборатория сравнения сообщений. Доступ — только для команды штаба.',                  subject: 'Доступ · Электоральная аналитика' },
+  lab:       { title: 'Лаборатория сценариев',                meta: 'ЗАКРЫТО · СОВЕТНИКИ',                  desc: 'Сценарное моделирование: байесовская сеть решений, симулятор Монте-Карло, графики чувствительности, деревья решений для квартальных штабных встреч.',                                  subject: 'Доступ · Лаборатория сценариев' },
+  daily:     { title: 'Ежедневная сводка штаба',              meta: 'ЗАКРЫТО · ЯДРО ШТАБА',                 desc: 'Ежедневная сводка в 07:30 — повестка дня, медиа-сигналы, прогресс по показателям, чек-лист действий. Доступ — единый вход + двухфакторная авторизация.',                                  subject: 'Доступ · Ежедневная сводка штаба' },
+  law:       { title: 'Концепция законопроекта',              meta: 'КОНЦЕПЦИЯ · МЕМОРАНДУМ · ВОЗДЕЙСТВИЕ', desc: 'Концепция законопроекта включает правовое поле, текущее состояние, предлагаемые изменения, ожидаемое воздействие, риски и заинтересованные стороны.',                                 subject: 'Запрос концепции законопроекта' }
+};
+
+let currentContextKey = 'briefing';
+let currentLawNum = null;
+
+function openContactForm(kind) {
+  const preset = contactPresets[kind] || contactPresets.briefing;
+  currentContextKey = kind || 'briefing';
+  currentLawNum = null;
+  document.getElementById('modal-title').textContent = preset.title;
+  document.getElementById('modal-meta').textContent = preset.meta;
+  document.getElementById('modal-text').textContent = preset.desc;
+  document.getElementById('ef-msg').value = 'Здравствуйте, Станислав Александрович!\n\nХотел бы обратиться по теме: ' + preset.title.toLowerCase() + '.\n\n';
+  document.getElementById('modal').classList.add('active');
+  setTimeout(() => document.getElementById('ef-name').focus(), 100);
+}
+
+function openLawForm(n) {
+  const preset = contactPresets.law;
+  currentContextKey = 'law';
+  currentLawNum = n;
+  document.getElementById('modal-title').textContent = 'Законопроект №' + n;
+  document.getElementById('modal-meta').textContent = preset.meta;
+  document.getElementById('modal-text').textContent = preset.desc;
+  document.getElementById('ef-msg').value = 'Здравствуйте, Станислав Александрович!\n\nПрошу прислать концепцию законопроекта №' + n + ', либо обсудить по нему предложение/поправку.\n\n';
+  document.getElementById('modal').classList.add('active');
+  setTimeout(() => document.getElementById('ef-name').focus(), 100);
+}
+
+function sendContactEmail(e) {
+  e.preventDefault();
+  const name = document.getElementById('ef-name').value.trim();
+  const email = document.getElementById('ef-email').value.trim();
+  const org = document.getElementById('ef-org').value.trim();
+  const msg = document.getElementById('ef-msg').value.trim();
+  const preset = contactPresets[currentContextKey] || contactPresets.briefing;
+  let subject = preset.subject;
+  if (currentContextKey === 'law' && currentLawNum) subject += ' №' + currentLawNum;
+  let body = '';
+  body += 'От: ' + name + '\n';
+  body += 'Электронная почта для ответа: ' + email + '\n';
+  if (org) body += 'Организация/должность: ' + org + '\n';
+  body += '\n---\n\n';
+  body += msg + '\n\n';
+  body += '---\n';
+  body += 'Отправлено с платформы «Россия суверенного труда» · ' + new Date().toLocaleDateString('ru-RU');
+  const mailtoUrl = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  window.location.href = mailtoUrl;
+  return false;
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('active'); }
+document.getElementById('modal').addEventListener('click', function(e) { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+// Плавный скролл по якорным ссылкам
+document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+  a.addEventListener('click', function(e) {
+    const href = a.getAttribute('href');
+    if (href && href.length > 1) {
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+});
+</script>
+
+</body>
+</html>
